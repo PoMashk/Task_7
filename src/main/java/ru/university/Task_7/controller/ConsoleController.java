@@ -6,8 +6,12 @@ import ru.university.Task_7.service.CollectionService;
 import java.util.*;
 
 public class ConsoleController {
-    private final CollectionService service = new CollectionService();
+    private final CollectionService service;
     private final Scanner scanner = new Scanner(System.in);
+
+    public ConsoleController(CollectionService service) {
+        this.service = service;
+    }
 
     public void start() {
         while (true) {
@@ -64,6 +68,7 @@ public class ConsoleController {
             case "2" -> disk.setMediaType(selectType());
             case "3" -> disk.setCategories(selectCategories());
         }
+        service.updateDisk(disk);
         System.out.println("Обновлено.");
     }
 

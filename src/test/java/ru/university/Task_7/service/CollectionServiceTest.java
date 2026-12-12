@@ -3,6 +3,7 @@ package ru.university.Task_7.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ru.university.Task_7.exception.EntityNotFoundException;
+import ru.university.Task_7.repository.InMemoryRepository;
 import ru.university.Task_7.model.Category;
 import ru.university.Task_7.model.Disk;
 import ru.university.Task_7.model.MediaType;
@@ -19,7 +20,7 @@ class CollectionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new CollectionService();
+        service = new CollectionService(new InMemoryRepository());
     }
 
     @Test
@@ -73,4 +74,26 @@ class CollectionServiceTest {
         assertEquals(initialSize + 1, service.getMediaTypes().size());
         assertEquals("New Format", service.getMediaTypes().get(initialSize).getName());
     }
+    @Test
+    void testUpdateDiskAndClearCategories() {
+        MediaType type = service.getMediaTypes().get(0);
+        service.addDisk(type, new ArrayList<>(service.getCategories()), "Старое описание");
+        Disk disk = service.getAllDiscs().get(0);
+        disk.setDescription("Новое описание");
+        disk.setMediaType(service.getMediaTypes().get(1));
+        disk.setCategories(new ArrayList<>());
+        service.updateDisk(disk);
+
+        Disk updated = service.findDiskById(disk.getId());
+        assertEquals("Новое описание", updated.getDescription());
+        assertEquals(service.getMediaTypes().get(1).getId(), updated.getMediaType().getId());
+        assertTrue(updated.getCategories().isEmpty());
+    }
+
+    @Test
+    void testUpdateMissingDiskThrowsException() {
+        Disk missing = new Disk(UUID.randomUUID(), service.getMediaTypes().get(0), List.of(), "Нет диска");
+        assertThrows(EntityNotFoundException.class, () -> service.updateDisk(missing));
+    }
+
 }
