@@ -3,38 +3,16 @@ package ru.university.Task_7.repository;
 import ru.university.Task_7.model.*;
 
 import javax.sql.DataSource;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import org.springframework.stereotype.Repository;
 import java.sql.*;
 import java.util.*;
 
+@Repository
 public class DatabaseRepository implements CollectionRepository {
     private final DataSource dataSource;
 
     public DatabaseRepository(DataSource dataSource) {
         this.dataSource = dataSource;
-    }
-
-    public void initializeDatabase() {
-        try (InputStream input = DatabaseRepository.class.getResourceAsStream("/schema.sql")) {
-            if (input == null) throw new IllegalStateException("Не найден schema.sql");
-            String sql = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-            try (Connection connection = dataSource.getConnection()) {
-                connection.setAutoCommit(false);
-                try (Statement statement = connection.createStatement()) {
-                    for (String query : sql.split(";")) {
-                        if (!query.isBlank()) statement.executeUpdate(query);
-                    }
-                    connection.commit();
-                } catch (SQLException e) {
-                    connection.rollback();
-                    throw e;
-                }
-            }
-        } catch (SQLException | IOException e) {
-            throw new RuntimeException("Ошибка подготовки БД: " + e.getMessage(), e);
-        }
     }
 
     @Override

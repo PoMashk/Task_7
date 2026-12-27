@@ -1,6 +1,7 @@
 plugins {
     id 'java'
-    id 'application'
+    id 'org.springframework.boot' version '4.1.2'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'org.example'
@@ -11,10 +12,10 @@ repositories {
 }
 
 dependencies {
-    implementation 'org.postgresql:postgresql:42.7.14'
-
-    testImplementation platform('org.junit:junit-bom:6.0.0')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    runtimeOnly 'org.postgresql:postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -23,14 +24,12 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
-application {
-    mainClass = 'ru.university.Task_7.Main'
-}
-
-run {
-    standardInput = System.in
-}
-
 test {
     useJUnitPlatform()
+}
+
+tasks.named('processResources') {
+    from('frontend/dist') {
+        into 'static'
+    }
 }
