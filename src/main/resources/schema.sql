@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS media_type (
+    id UUID PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS category (
+    id UUID PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS disk (
+    id UUID PRIMARY KEY,
+    media_type_id UUID NOT NULL REFERENCES media_type(id),
+    description TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS disk_category (
+    disk_id UUID NOT NULL REFERENCES disk(id) ON DELETE CASCADE,
+    category_id UUID NOT NULL REFERENCES category(id),
+    PRIMARY KEY (disk_id, category_id)
+);
+
+INSERT INTO media_type (id, name) VALUES
+    ('00000000-0000-0000-0000-000000000001', 'DVD'),
+    ('00000000-0000-0000-0000-000000000002', 'CD-R'),
+    ('00000000-0000-0000-0000-000000000003', 'Mini-disc')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO category (id, name) VALUES
+    ('00000000-0000-0000-0000-000000000001', 'Фильмы'),
+    ('00000000-0000-0000-0000-000000000002', 'Музыка'),
+    ('00000000-0000-0000-0000-000000000003', 'ПО')
+ON CONFLICT (id) DO NOTHING;

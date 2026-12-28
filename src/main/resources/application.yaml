@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: task7
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/task7}
+    username: ${DB_USER:task7}
+    password: ${DB_PASSWORD:task7}
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
